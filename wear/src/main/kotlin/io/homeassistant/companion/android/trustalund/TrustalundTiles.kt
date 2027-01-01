@@ -142,7 +142,7 @@ abstract class TrustalundTile : TileService() {
         when (page) {
             WatchPage.ENERGY -> {
                 c.addContent(label(s.format("houseW") + " W", 29f, WHITE, true))
-                c.addContent(label(s.daily() + " kWh · " + s.format("price", 2) + " kr/kWh", 13f, GOLD))
+                c.addContent(label(s.daily() + " kWh" + (if (s.dailySource() == "Tibber reservkälla") "*" else "") + " · " + s.format("price", 2) + " kr/kWh", 13f, GOLD))
                 c.addContent(spacer(5f)).addContent(line()).addContent(spacer(4f))
                 c.addContent(label("IVT " + s.format("ivtW") + " · GV " + s.format("floorW"), 14f))
                 c.addContent(label("RAD " + s.format("radW") + " · VV " + s.format("waterW"), 14f))

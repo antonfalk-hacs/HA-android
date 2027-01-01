@@ -111,7 +111,12 @@ private val attrSources = linkedMapOf(
 private val snapshotTemplate = buildString {
     append("{{ {")
     stateSources.forEach { (key, entity) -> append("'$key': states('$entity'),") }
-    attrSources.forEach { (key, pair) -> append("'$key': state_attr('" + pair.first + "','" + pair.second + "'),") }
+    attrSources.forEach { (key, pair) ->
+        append("'$key': state_attr('" + pair.first + "','" + pair.second + "')")
+        if (pair.second == "last_triggered") append(" | string")
+        append(",")
+    }
+    append("'dayFull': (((as_timestamp(state_attr('sensor.trustalund_energi_idag','last_reset'),0) - as_timestamp(today_at('00:00'))) | abs) < 60),")
     append("'time': as_timestamp(now())} | to_json }}")
 }
 
@@ -126,13 +131,17 @@ internal class Snapshot(private val json: JSONObject) {
         val arr = json.optJSONArray(key) ?: return emptyList()
         return (0 until arr.length()).map { arr.getString(it) }
     }
-    fun daily(): String = if (number("day") != null) format("day", 1) else format("dayFallback", 1)
-    fun dailySource() = if (number("day") != null) "Trustalund Energi" else "Tibber reservkälla"
+    private fun completeDay() = number("day") != null && json.optBoolean("dayFull", false)
+    fun daily(): String = if (completeDay()) format("day", 1) else format("dayFallback", 1)
+    fun dailySource() = if (completeDay()) "Trustalund Energi" else if (number("dayFallback") != null) "Tibber reservkälla" else "Dygnsdata saknas"
+    fun timeLabel(): String = number("time")?.let {
+        java.text.SimpleDateFormat("HH:mm", Locale.forLanguageTag("sv-SE")).format(java.util.Date((it * 1000).toLong()))
+    } ?: "–"
     fun carStatus() = when (raw("carStatus")) {
         "Idle" -> "Viloläge"
         "Charging" -> "Laddar"
         "Finished" -> "Klar"
-        "Waiting" -> "Väntar"
+        "Waiting", "Wait for car" -> "Väntar på bil"
         else -> text("carStatus")
     }
     fun roomValue(room: Room): Double? = if (!room.estimated && raw(room.key + "Quality") != "valid") null else number(room.key)

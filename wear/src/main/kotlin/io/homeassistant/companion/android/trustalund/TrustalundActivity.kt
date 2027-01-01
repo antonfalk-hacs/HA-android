@@ -136,6 +136,7 @@ class TrustalundActivity : ComponentActivity() {
             button("Försök igen") { reload() }
             return
         }
+        text("Avläst " + s.timeLabel(), 12f, MUTED)
         when (route) {
             "menu" -> WatchPage.entries.forEach { button(it.title, color = it.color) { open(it.name) } }
             "ENERGY" -> energy(s)
@@ -155,6 +156,7 @@ class TrustalundActivity : ComponentActivity() {
     private fun energy(s: Snapshot) {
         text(s.format("houseW") + " W", 29f, WHITE, true)
         text(s.daily() + " kWh idag · " + s.dailySource(), 13f, GOLD)
+        if (s.dailySource() != "Trustalund Energi" && s.number("day") != null) text("Trustalund sedan senaste reset: " + s.format("day", 1) + " kWh", 12f, MUTED)
         text(s.format("price", 2) + " kr/kWh", 15f, GOLD)
         graph("houseW", GOLD)
         text("Fasbelastning · 20 A", 15f, BLUE, true)

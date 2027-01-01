@@ -7,3 +7,5 @@ Tiles: Energi, Värmedrift, Klimat, Volvo, Eldvakt, Driftvakt. Tap controls to o
 Signing: first build without a secret is validation only. For repeatable APK updates, generate an Android debug keystore locally with alias androiddebugkey and store/key password android, save its base64 as repository Actions secret TRUSTALUND_DEBUG_KEYSTORE_B64. Never commit the keystore or base64. Both apps use the same signing key. The initial ephemeral baseline APK must be replaced once (debug app only), unless its original key is available. Do not install before build verification.
 
 Known validation work: compile, verify signing and package IDs, then device UI/round-screen testing, manual-mode safety and state readback tests. No physical commands executed during development.
+
+Energy: use the Trustalund daily utility meter only once its last reset is at local midnight (within 60 seconds); otherwise use Tibber daily consumption, marked with an asterisk and identified in details. Script timestamps are serialized as strings. Verified HA data template against live state without executing actions.
