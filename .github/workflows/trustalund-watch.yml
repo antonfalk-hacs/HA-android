@@ -1,4 +1,4 @@
-name: Trustalund Watch - baseline APK
+name: Trustalund Watch - APK
 
 on:
   workflow_dispatch:
@@ -30,8 +30,23 @@ jobs:
           cache-disabled: "true"
           cache-encryption-key: ""
 
+      - name: Restore optional persistent debug signing key
+        env:
+          TRUSTALUND_KEYSTORE: ${{ secrets.TRUSTALUND_DEBUG_KEYSTORE_B64 }}
+        shell: bash
+        run: |
+          if [ -n "$TRUSTALUND_KEYSTORE" ]; then
+            umask 077
+            mkdir -p "$HOME/.android"
+            printf '%s' "$TRUSTALUND_KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
+            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+            echo "Persistent signing key configured"
+          else
+            echo "::warning::Validation build only: ephemeral debug signing key. Configure TRUSTALUND_DEBUG_KEYSTORE_B64 before installing."
+          fi
+
       - name: Build phone and Wear OS debug APKs
-        run: ./gradlew :app:assembleFullDebug :wear:assembleDebug -PnoStrictMode
+        run: ./gradlew :app:assembleFullDebug :wear:assembleDebug -PnoStrictMode -PnoLeakCanary
 
       - name: Verify debug application IDs
         shell: bash
@@ -48,7 +63,7 @@ jobs:
       - name: Archive debug APKs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: trustalund-watch-baseline-apks
+          name: trustalund-watch-apks
           if-no-files-found: error
           retention-days: 14
           path: |
