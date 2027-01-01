@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the upstream dependency lock state, but disable automatic leak monitoring in our debug app. -->
+    <bool name="leak_canary_watcher_auto_install">false</bool>
+    <bool name="leak_canary_add_launcher_icon">false</bool>
+</resources>

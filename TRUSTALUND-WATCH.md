@@ -9,3 +9,5 @@ Signing: first build without a secret is validation only. For repeatable APK upd
 Known validation work: compile, verify signing and package IDs, then device UI/round-screen testing, manual-mode safety and state readback tests. No physical commands executed during development.
 
 Energy: use the Trustalund daily utility meter only once its last reset is at local midnight (within 60 seconds); otherwise use Tibber daily consumption, marked with an asterisk and identified in details. Script timestamps are serialized as strings. Verified HA data template against live state without executing actions.
+
+Debug build: preserve upstream locked LeakCanary dependencies and disable automatic watchers and launcher icon via debug-only resource overrides. Do not pass -PnoLeakCanary with unchanged lockfiles.

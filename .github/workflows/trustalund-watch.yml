@@ -46,7 +46,7 @@ jobs:
           fi
 
       - name: Build phone and Wear OS debug APKs
-        run: ./gradlew :app:assembleFullDebug :wear:assembleDebug -PnoStrictMode -PnoLeakCanary
+        run: ./gradlew :app:assembleFullDebug :wear:assembleDebug -PnoStrictMode
 
       - name: Verify debug application IDs
         shell: bash
